@@ -1,8 +1,9 @@
 ;; LianYaoHu tightened macOS Seatbelt profile (deny-default)
 ;; Placeholders replaced at launch:
-;;   __WORKSPACE__  canonical workspace root
-;;   __SCRATCH__    canonical per-run scratch/temp directory
-;;   __HOME__       canonical user home directory (for explicit hard-denies)
+;;   WORKSPACE        canonical workspace root
+;;   SCRATCH          canonical per-run scratch/temp directory
+;;   HOME             canonical user home directory (for explicit hard-denies)
+;;   EXTRA_READ_RULES dynamic read-only rules for active runtime toolchain & ancestor metadata
 
 (version 1)
 (deny default)
@@ -28,7 +29,11 @@
   (subpath "/System/Library")
   (subpath "/Library/Frameworks")
   (subpath "/Library/Developer/CommandLineTools")
+  (subpath "/Applications/Xcode.app")
   (subpath "/opt/homebrew")
+  (subpath "/private/var/select")
+  (literal "/private/var/db/xcode_select_link")
+  (literal "/Library/Preferences/com.apple.dt.Xcode.plist")
   (literal "/dev/null")
   (literal "/dev/zero")
   (literal "/dev/urandom")
@@ -37,6 +42,8 @@
   (literal "/private/tmp")
   (subpath "__WORKSPACE__")
   (subpath "__SCRATCH__"))
+
+__EXTRA_READ_RULES__
 
 ;; Writes strictly limited to workspace and per-run scratch directory
 (allow file-write*
@@ -68,18 +75,15 @@
 
 ;; Hard-deny secret file patterns even if nested inside workspace
 (deny file-read* file-write*
-  (regex #"(^|/)\\.env($|\\.)")
-  (regex #"\\.pem$")
-  (regex #"\\.key$")
-  (regex #"(^|/)id_rsa($|\\.)")
-  (regex #"(^|/)id_ed25519($|\\.)"))
+  (regex #"(^|/)\.env($|\.)")
+  (regex #"\.pem$")
+  (regex #"\.key$")
+  (regex #"(^|/)id_rsa($|\.)")
+  (regex #"(^|/)id_ed25519($|\.)"))
 
 ;; Network: deny-default, loopback only, system sockets denied
 (deny network*)
 (deny system-socket)
-(allow network-bind (local ip "127.0.0.1:*"))
-(allow network-bind (local ip "::1:*"))
-(allow network-inbound (local ip "127.0.0.1:*"))
-(allow network-inbound (local ip "::1:*"))
-(allow network-outbound (remote ip "127.0.0.1:*"))
-(allow network-outbound (remote ip "::1:*"))
+(allow network-bind (local ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(allow network-outbound (remote ip "localhost:*"))
