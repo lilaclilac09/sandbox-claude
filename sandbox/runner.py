@@ -95,12 +95,82 @@ class SandboxResult:
     denial_reason: Optional[str] = None
 
 
+def _sbpl_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _runtime_toolchain_dirs(home_dir: Path) -> List[str]:
+    home_resolved = home_dir.resolve()
+    candidates = [
+        Path(sys.prefix),
+        Path(sys.prefix).resolve(),
+        Path(sys.base_prefix),
+        Path(sys.base_prefix).resolve(),
+    ]
+    if sys.executable:
+        exe_path = Path(sys.executable)
+        candidates.extend([exe_path.parent, exe_path.resolve().parent])
+
+    dirs: List[str] = []
+    seen = set()
+    for cand in candidates:
+        s = str(cand)
+        if not s or s == "/" or cand == home_resolved:
+            continue
+        if s not in seen:
+            seen.add(s)
+            dirs.append(s)
+    return sorted(dirs)
+
+
+def _ancestor_metadata_literals(paths: Sequence[Path]) -> List[str]:
+    seen = set()
+    for p in paths:
+        for anc in (p, *p.parents):
+            s = str(anc)
+            if s and s != "/":
+                seen.add(s)
+    return sorted(seen)
+
+
 def render_seatbelt_profile(config: SandboxConfig) -> str:
+    ws = config.workspace.resolve()
+    scratch = config.scratch_dir.resolve()
+    home = config.home_dir.resolve()
+
+    toolchain_dirs = _runtime_toolchain_dirs(home)
+    meta_literals = _ancestor_metadata_literals(
+        [
+            ws,
+            scratch,
+            *(Path(d) for d in toolchain_dirs),
+            Path("/var"),
+            Path("/tmp"),
+            Path("/Applications/Xcode.app"),
+            Path("/private/var/select"),
+            Path("/private/var/db/xcode_select_link"),
+            Path("/Library/Preferences/com.apple.dt.Xcode.plist"),
+        ]
+    )
+
+    extra_blocks: List[str] = []
+    if toolchain_dirs:
+        lines = ["(allow file-read*"]
+        lines.extend(f'  (subpath "{_sbpl_escape(d)}")' for d in toolchain_dirs)
+        lines[-1] += ")"
+        extra_blocks.append("\n".join(lines))
+    if meta_literals:
+        lines = ["(allow file-read-metadata"]
+        lines.extend(f'  (literal "{_sbpl_escape(d)}")' for d in meta_literals)
+        lines[-1] += ")"
+        extra_blocks.append("\n".join(lines))
+
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     return (
-        template.replace("__WORKSPACE__", str(config.workspace.resolve()))
-        .replace("__SCRATCH__", str(config.scratch_dir.resolve()))
-        .replace("__HOME__", str(config.home_dir.resolve()))
+        template.replace("__WORKSPACE__", _sbpl_escape(str(ws)))
+        .replace("__SCRATCH__", _sbpl_escape(str(scratch)))
+        .replace("__HOME__", _sbpl_escape(str(home)))
+        .replace("__EXTRA_READ_RULES__", "\n".join(extra_blocks))
     )
 
 
@@ -209,6 +279,12 @@ class SandboxRunner:
         env["TMPDIR"] = str(self.scratch_dir)
         env["SANDBOX_WORKSPACE"] = str(self.workspace)
         env["SANDBOX_MODE"] = "seatbelt" if self.config.use_macos_seatbelt else "contained"
+        if sys.executable:
+            py_bin_dir = str(Path(sys.executable).parent)
+            cur_path = env.get("PATH", "")
+            path_parts = [p for p in cur_path.split(os.pathsep) if p]
+            if not path_parts or path_parts[0] != py_bin_dir:
+                env["PATH"] = os.pathsep.join([py_bin_dir, *path_parts])
         if self.config.proxy_url:
             env["HTTPS_PROXY"] = self.config.proxy_url
             env["HTTP_PROXY"] = self.config.proxy_url

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  harness-tests:
+    name: Harness, Contract, Soak & Acceptance Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run full test suite
+        run: bash scripts/run_all_tests.sh
+
+  macos-seatbelt-tests:
+    name: LianYaoHu Seatbelt & Escape-Attempt Suite (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run escape-attempt & Seatbelt tests
+        run: python3 -m unittest discover -s tests -p "test_sandbox_escape.py" -v
+      - name: Run full test suite on macOS
+        run: bash scripts/run_all_tests.sh
