@@ -1,0 +1,85 @@
+;; LianYaoHu tightened macOS Seatbelt profile (deny-default)
+;; Placeholders replaced at launch:
+;;   __WORKSPACE__  canonical workspace root
+;;   __SCRATCH__    canonical per-run scratch/temp directory
+;;   __HOME__       canonical user home directory (for explicit hard-denies)
+
+(version 1)
+(deny default)
+
+;; Process execution and basic Mach/sysctl needed by runtimes
+(allow process-fork)
+(allow process-exec)
+(allow signal (target same-sandbox))
+(allow sysctl-read)
+(allow mach-lookup
+  (global-name "com.apple.system.logger")
+  (global-name "com.apple.system.opendirectoryd.libinfo"))
+
+;; Minimal read-only OS, runtime, and toolchain paths (NO blanket $HOME read)
+(allow file-read*
+  (literal "/")
+  (subpath "/usr/lib")
+  (subpath "/usr/bin")
+  (subpath "/usr/share")
+  (subpath "/usr/local")
+  (subpath "/bin")
+  (subpath "/sbin")
+  (subpath "/System/Library")
+  (subpath "/Library/Frameworks")
+  (subpath "/Library/Developer/CommandLineTools")
+  (subpath "/opt/homebrew")
+  (literal "/dev/null")
+  (literal "/dev/zero")
+  (literal "/dev/urandom")
+  (literal "/dev/random")
+  (literal "/dev/tty")
+  (literal "/private/tmp")
+  (subpath "__WORKSPACE__")
+  (subpath "__SCRATCH__"))
+
+;; Writes strictly limited to workspace and per-run scratch directory
+(allow file-write*
+  (literal "/dev/null")
+  (subpath "__WORKSPACE__")
+  (subpath "__SCRATCH__"))
+
+;; Hard-deny credential directories, browser profiles, Keychain, and host identity files
+(deny file-read* file-write*
+  (subpath "__HOME__/.ssh")
+  (subpath "__HOME__/.aws")
+  (subpath "__HOME__/.gnupg")
+  (subpath "__HOME__/.config/gh")
+  (subpath "__HOME__/.kube")
+  (literal "__HOME__/.netrc")
+  (literal "__HOME__/.npmrc")
+  (literal "__HOME__/.pypirc")
+  (subpath "__HOME__/Library/Keychains")
+  (subpath "/Library/Keychains")
+  (subpath "__HOME__/Library/Application Support/Google/Chrome")
+  (subpath "__HOME__/Library/Application Support/Arc")
+  (subpath "__HOME__/Library/Application Support/BraveSoftware")
+  (subpath "__HOME__/Library/Application Support/Firefox")
+  (subpath "__HOME__/Library/Safari")
+  (literal "/etc/localtime")
+  (literal "/private/etc/localtime")
+  (literal "/etc/hosts")
+  (literal "/private/etc/hosts"))
+
+;; Hard-deny secret file patterns even if nested inside workspace
+(deny file-read* file-write*
+  (regex #"(^|/)\\.env($|\\.)")
+  (regex #"\\.pem$")
+  (regex #"\\.key$")
+  (regex #"(^|/)id_rsa($|\\.)")
+  (regex #"(^|/)id_ed25519($|\\.)"))
+
+;; Network: deny-default, loopback only, system sockets denied
+(deny network*)
+(deny system-socket)
+(allow network-bind (local ip "127.0.0.1:*"))
+(allow network-bind (local ip "::1:*"))
+(allow network-inbound (local ip "127.0.0.1:*"))
+(allow network-inbound (local ip "::1:*"))
+(allow network-outbound (remote ip "127.0.0.1:*"))
+(allow network-outbound (remote ip "::1:*"))
