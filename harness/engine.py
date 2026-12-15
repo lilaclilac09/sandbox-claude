@@ -309,7 +309,16 @@ class InklingHarness:
                         turn_index=turn_idx,
                     )
 
-                    messages.append({"role": "assistant", "content": resp.assistant_text})
+                    assistant_msg: Dict[str, Any] = {
+                        "role": "assistant",
+                        "content": resp.assistant_text,
+                    }
+                    if resp.tool_calls:
+                        assistant_msg["tool_calls"] = [
+                            {"id": tc.call_id, "name": tc.name, "input": tc.arguments}
+                            for tc in resp.tool_calls
+                        ]
+                    messages.append(assistant_msg)
 
                     wrote_code = False
                     for tc in resp.tool_calls:

@@ -1,0 +1,70 @@
+{
+  "run_id": "inkling-2-small-t06_merge_intervals",
+  "task_id": "t06_merge_intervals",
+  "completed_turns": 2,
+  "input_tokens": 450,
+  "cached_input_tokens": 896,
+  "output_tokens": 245,
+  "cost_usd": 0.00081376,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Implement merge_intervals(intervals) in solution.py merging overlapping or touching [start, end] pairs and returning them sorted by start."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "functions.read_file:0",
+          "name": "read_file",
+          "input": {
+            "path": "solution.py"
+          }
+        },
+        {
+          "id": "functions.read_file:1",
+          "name": "read_file",
+          "input": {
+            "path": "test_solution.py"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "call_id": "functions.read_file:0",
+      "name": "read_file",
+      "ok": true,
+      "content": "def merge_intervals(intervals):\n    return list(intervals)\n"
+    },
+    {
+      "role": "tool",
+      "call_id": "functions.read_file:1",
+      "name": "read_file",
+      "ok": true,
+      "content": "import unittest\nfrom solution import merge_intervals\n\nclass TestMergeIntervals(unittest.TestCase):\n    def test_merge(self):\n        self.assertEqual(merge_intervals([[1, 3], [2, 6], [8, 10], [10, 12]]), [[1, 6], [8, 12]])\n        self.assertEqual(merge_intervals([[5, 7], [1, 2]]), [[1, 2], [5, 7]])\n        self.assertEqual(merge_intervals([]), [])\n\nif __name__ == '__main__':\n    unittest.main()\n"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "functions.write_file:2",
+          "name": "write_file",
+          "input": {
+            "content": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals, key=lambda iv: iv[0]):\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n",
+            "path": "solution.py"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "call_id": "functions.write_file:2",
+      "name": "write_file",
+      "ok": true,
+      "content": "wrote solution.py"
+    }
+  ]
+}

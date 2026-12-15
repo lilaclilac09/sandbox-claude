@@ -60,19 +60,65 @@ class LoopbackMessagesProvider:
         self.config = config
         self.client = network_client or ResilientNetworkClient()
 
+    @staticmethod
+    def _to_anthropic_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Normalize harness messages into strict Anthropic Messages API alternating turns."""
+        out: List[Dict[str, Any]] = []
+        for msg in messages:
+            role = msg.get("role")
+            if role == "assistant":
+                blocks: List[Dict[str, Any]] = []
+                text = str(msg.get("content") or "")
+                if text:
+                    blocks.append({"type": "text", "text": text})
+                for tc in msg.get("tool_calls", []):
+                    blocks.append(
+                        {
+                            "type": "tool_use",
+                            "id": str(tc["id"]),
+                            "name": str(tc["name"]),
+                            "input": dict(tc.get("input", {})),
+                        }
+                    )
+                if not blocks:
+                    blocks.append({"type": "text", "text": " "})
+                out.append({"role": "assistant", "content": blocks})
+            elif role == "tool":
+                block = {
+                    "type": "tool_result",
+                    "tool_use_id": str(msg.get("call_id", "")),
+                    "content": str(msg.get("content", "")),
+                    "is_error": not bool(msg.get("ok", True)),
+                }
+                if out and out[-1]["role"] == "user" and isinstance(out[-1]["content"], list):
+                    out[-1]["content"].append(block)
+                else:
+                    out.append({"role": "user", "content": [block]})
+            else:
+                text = str(msg.get("content", ""))
+                if out and out[-1]["role"] == "user":
+                    if isinstance(out[-1]["content"], list):
+                        out[-1]["content"].append({"type": "text", "text": text})
+                    else:
+                        out[-1]["content"] = f"{out[-1]['content']}\n\n{text}"
+                else:
+                    out.append({"role": "user", "content": text})
+        return out
+
     def next_turn(self, request: AgentTurnRequest) -> AgentTurnResponse:
         t0 = time.monotonic()
         payload = {
             "model": self.config.model_id,
-            "adapter": self.config.adapter_id,
             "system": self.config.system_prompt,
-            "max_tokens": min(2048, max(64, request.remaining_token_budget)),
+            "max_tokens": min(4096, max(256, request.remaining_token_budget)),
             "tools": request.tool_schemas,
-            "messages": request.messages,
+            "messages": self._to_anthropic_messages(request.messages),
         }
         headers = {
             "Content-Type": "application/json",
+            "User-Agent": "curl/8.5.0",
             "X-KeyShield-Origin": self.upstream_origin,
+            "X-Inkling-Adapter": self.config.adapter_id,
             "anthropic-version": "2023-06-01",
             # Dummy token only; KeyShieldProxy strips it and injects the real key outside Seatbelt
             "Authorization": "Bearer sandbox-dummy-token",

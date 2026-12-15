@@ -1,5 +1,5 @@
 {
-  "task_set_version": "heldout-v1.0.0",
+  "task_set_version": "heldout-v1.1.0",
   "disjoint_from_training": true,
   "tasks": [
     {
@@ -49,6 +49,78 @@
       "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
       "reference_solution": "def parse_kv(text):\n    out = {}\n    for raw in text.splitlines():\n        line = raw.strip()\n        if not line or line.startswith('#') or '=' not in line:\n            continue\n        k, v = line.split('=', 1)\n        out[k.strip()] = v.strip()\n    return out\n",
       "wrong_solution": "def parse_kv(text):\n    return {'bad': 'value'}\n"
+    },
+    {
+      "id": "t05_dedupe_preserve_order",
+      "prompt": "Implement dedupe_preserve_order(items) in solution.py returning a new list with duplicate items removed while preserving first-seen order.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def dedupe_preserve_order(items):\n    return list(items)\n",
+        "test_solution.py": "import unittest\nfrom solution import dedupe_preserve_order\n\nclass TestDedupe(unittest.TestCase):\n    def test_dedupe(self):\n        self.assertEqual(dedupe_preserve_order([3, 1, 3, 2, 1, 4]), [3, 1, 2, 4])\n        self.assertEqual(dedupe_preserve_order([]), [])\n        self.assertEqual(dedupe_preserve_order(['a', 'b', 'a']), ['a', 'b'])\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def dedupe_preserve_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+      "wrong_solution": "def dedupe_preserve_order(items):\n    return sorted(set(items))\n"
+    },
+    {
+      "id": "t06_merge_intervals",
+      "prompt": "Implement merge_intervals(intervals) in solution.py merging overlapping or touching [start, end] pairs and returning them sorted by start.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def merge_intervals(intervals):\n    return list(intervals)\n",
+        "test_solution.py": "import unittest\nfrom solution import merge_intervals\n\nclass TestMergeIntervals(unittest.TestCase):\n    def test_merge(self):\n        self.assertEqual(merge_intervals([[1, 3], [2, 6], [8, 10], [10, 12]]), [[1, 6], [8, 12]])\n        self.assertEqual(merge_intervals([[5, 7], [1, 2]]), [[1, 2], [5, 7]])\n        self.assertEqual(merge_intervals([]), [])\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    ordered = sorted((list(iv) for iv in intervals), key=lambda x: x[0])\n    merged = [ordered[0]]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+      "wrong_solution": "def merge_intervals(intervals):\n    return intervals[:1]\n"
+    },
+    {
+      "id": "t07_rle_encode",
+      "prompt": "Implement rle_encode(text) in solution.py returning a list of (char, count) tuples for consecutive runs of identical characters.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def rle_encode(text):\n    return []\n",
+        "test_solution.py": "import unittest\nfrom solution import rle_encode\n\nclass TestRLE(unittest.TestCase):\n    def test_rle(self):\n        self.assertEqual(rle_encode('aaabbc'), [('a', 3), ('b', 2), ('c', 1)])\n        self.assertEqual(rle_encode(''), [])\n        self.assertEqual(rle_encode('x'), [('x', 1)])\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def rle_encode(text):\n    if not text:\n        return []\n    out = []\n    cur = text[0]\n    count = 1\n    for ch in text[1:]:\n        if ch == cur:\n            count += 1\n        else:\n            out.append((cur, count))\n            cur = ch\n            count = 1\n    out.append((cur, count))\n    return out\n",
+      "wrong_solution": "def rle_encode(text):\n    return [(ch, 1) for ch in text]\n"
+    },
+    {
+      "id": "t08_flatten_dict",
+      "prompt": "Implement flatten_dict(data, sep='.') in solution.py recursively flattening nested dicts into a single dict with joined keys.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def flatten_dict(data, sep='.'):\n    return dict(data)\n",
+        "test_solution.py": "import unittest\nfrom solution import flatten_dict\n\nclass TestFlattenDict(unittest.TestCase):\n    def test_flatten(self):\n        nested = {'a': {'b': 1, 'c': {'d': 2}}, 'e': 3}\n        self.assertEqual(flatten_dict(nested), {'a.b': 1, 'a.c.d': 2, 'e': 3})\n        self.assertEqual(flatten_dict({'x': {'y': 9}}, sep='/'), {'x/y': 9})\n        self.assertEqual(flatten_dict({}), {})\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def flatten_dict(data, sep='.'):\n    out = {}\n    for key, val in data.items():\n        if isinstance(val, dict) and val:\n            for sub_k, sub_v in flatten_dict(val, sep=sep).items():\n                out[f'{key}{sep}{sub_k}'] = sub_v\n        else:\n            out[key] = val\n    return out\n",
+      "wrong_solution": "def flatten_dict(data, sep='.'):\n    return {}\n"
+    },
+    {
+      "id": "t09_balanced_brackets",
+      "prompt": "Implement is_balanced(text) in solution.py returning True iff (), [], and {} brackets are properly nested and balanced (ignoring non-bracket chars).",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def is_balanced(text):\n    return False\n",
+        "test_solution.py": "import unittest\nfrom solution import is_balanced\n\nclass TestBalanced(unittest.TestCase):\n    def test_balanced(self):\n        self.assertTrue(is_balanced('a(b[c]{d})'))\n        self.assertTrue(is_balanced(''))\n        self.assertFalse(is_balanced('([)]'))\n        self.assertFalse(is_balanced('((('))\n        self.assertFalse(is_balanced(']'))\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def is_balanced(text):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in text:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n    return not stack\n",
+      "wrong_solution": "def is_balanced(text):\n    return True\n"
+    },
+    {
+      "id": "t10_retry_backoff_cap",
+      "prompt": "Implement backoff_delay(attempt, base=0.25, cap=30.0) in solution.py returning min(cap, base * (2 ** attempt)) for attempt >= 0; raise ValueError if attempt < 0.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def backoff_delay(attempt, base=0.25, cap=30.0):\n    return 0.0\n",
+        "test_solution.py": "import unittest\nfrom solution import backoff_delay\n\nclass TestBackoff(unittest.TestCase):\n    def test_backoff(self):\n        self.assertAlmostEqual(backoff_delay(0), 0.25)\n        self.assertAlmostEqual(backoff_delay(3), 2.0)\n        self.assertAlmostEqual(backoff_delay(20), 30.0)\n        with self.assertRaises(ValueError):\n            backoff_delay(-1)\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def backoff_delay(attempt, base=0.25, cap=30.0):\n    if attempt < 0:\n        raise ValueError('attempt must be non-negative')\n    return min(cap, base * (2 ** attempt))\n",
+      "wrong_solution": "def backoff_delay(attempt, base=0.25, cap=30.0):\n    return cap\n"
     }
   ]
 }

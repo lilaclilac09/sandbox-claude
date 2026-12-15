@@ -1,0 +1,518 @@
+{
+  "task_set_version": "heldout-v1.1.0",
+  "bundle_version": "v1.1.0-live-tinker",
+  "upstream_origin": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api",
+  "secret_leak_check": "PASS (0 occurrences of TINKER_API_KEY in trajectories)",
+  "summaries": {
+    "thinkingmachines/Inkling-2-Mini": {
+      "total_tasks": 10,
+      "passed_tasks": 10,
+      "pass_rate": 1.0,
+      "mean_grpo_reward": 1.0,
+      "total_input_tokens": 4956,
+      "total_output_tokens": 3892,
+      "total_cost_usd": 0.005748,
+      "p50_wall_time_ms": 7419.42,
+      "p95_wall_time_ms": 12281.55,
+      "failure_counts": {}
+    },
+    "thinkingmachines/Inkling-2-Small": {
+      "total_tasks": 10,
+      "passed_tasks": 10,
+      "pass_rate": 1.0,
+      "mean_grpo_reward": 1.0,
+      "total_input_tokens": 4673,
+      "total_output_tokens": 2556,
+      "total_cost_usd": 0.008431,
+      "p50_wall_time_ms": 3073.7,
+      "p95_wall_time_ms": 3585.59,
+      "failure_counts": {}
+    }
+  },
+  "runs": {
+    "thinkingmachines/Inkling-2-Mini": [
+      {
+        "run_id": "inkling-2-mini-t01_clamp_value",
+        "task_id": "t01_clamp_value",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 3,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 379,
+          "cached_input": 1536,
+          "output": 188
+        },
+        "cost_usd": 0.000348,
+        "wall_time_ms": 2980.84,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t01_clamp_value/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t02_normalize_slug",
+        "task_id": "t02_normalize_slug",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 4,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 715,
+          "cached_input": 2176,
+          "output": 394
+        },
+        "cost_usd": 0.000674,
+        "wall_time_ms": 7921.78,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t02_normalize_slug/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t03_chunk_list",
+        "task_id": "t03_chunk_list",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 410,
+          "cached_input": 896,
+          "output": 202
+        },
+        "cost_usd": 0.000352,
+        "wall_time_ms": 3935.08,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t03_chunk_list/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t04_parse_kv",
+        "task_id": "t04_parse_kv",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 454,
+          "cached_input": 896,
+          "output": 569
+        },
+        "cost_usd": 0.000732,
+        "wall_time_ms": 12281.55,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t04_parse_kv/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t05_dedupe_preserve_order",
+        "task_id": "t05_dedupe_preserve_order",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 442,
+          "cached_input": 896,
+          "output": 753
+        },
+        "cost_usd": 0.000912,
+        "wall_time_ms": 10078.6,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t05_dedupe_preserve_order/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t06_merge_intervals",
+        "task_id": "t06_merge_intervals",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 3,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 582,
+          "cached_input": 1408,
+          "output": 380
+        },
+        "cost_usd": 0.000597,
+        "wall_time_ms": 6006.27,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t06_merge_intervals/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t07_rle_encode",
+        "task_id": "t07_rle_encode",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 420,
+          "cached_input": 896,
+          "output": 230
+        },
+        "cost_usd": 0.000383,
+        "wall_time_ms": 3358.18,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t07_rle_encode/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t08_flatten_dict",
+        "task_id": "t08_flatten_dict",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 484,
+          "cached_input": 896,
+          "output": 681
+        },
+        "cost_usd": 0.000853,
+        "wall_time_ms": 9507.64,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t08_flatten_dict/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t09_balanced_brackets",
+        "task_id": "t09_balanced_brackets",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 434,
+          "cached_input": 896,
+          "output": 257
+        },
+        "cost_usd": 0.000414,
+        "wall_time_ms": 3822.9,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t09_balanced_brackets/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-mini-t10_retry_backoff_cap",
+        "task_id": "t10_retry_backoff_cap",
+        "agent_label": "inkling-2-mini",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 3,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 636,
+          "cached_input": 1792,
+          "output": 238
+        },
+        "cost_usd": 0.000483,
+        "wall_time_ms": 7419.42,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-mini-t10_retry_backoff_cap/trajectory.jsonl",
+        "error_summary": null
+      }
+    ],
+    "thinkingmachines/Inkling-2-Small": [
+      {
+        "run_id": "inkling-2-small-t01_clamp_value",
+        "task_id": "t01_clamp_value",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 765,
+          "cached_input": 512,
+          "output": 176
+        },
+        "cost_usd": 0.000842,
+        "wall_time_ms": 2798.14,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t01_clamp_value/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t02_normalize_slug",
+        "task_id": "t02_normalize_slug",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 385,
+          "cached_input": 896,
+          "output": 320
+        },
+        "cost_usd": 0.000925,
+        "wall_time_ms": 3073.7,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t02_normalize_slug/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t03_chunk_list",
+        "task_id": "t03_chunk_list",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 410,
+          "cached_input": 896,
+          "output": 184
+        },
+        "cost_usd": 0.000668,
+        "wall_time_ms": 2461.05,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t03_chunk_list/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t04_parse_kv",
+        "task_id": "t04_parse_kv",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 402,
+          "cached_input": 896,
+          "output": 372
+        },
+        "cost_usd": 0.001039,
+        "wall_time_ms": 3546.83,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t04_parse_kv/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t05_dedupe_preserve_order",
+        "task_id": "t05_dedupe_preserve_order",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 442,
+          "cached_input": 896,
+          "output": 301
+        },
+        "cost_usd": 0.000921,
+        "wall_time_ms": 3134.37,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t05_dedupe_preserve_order/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t06_merge_intervals",
+        "task_id": "t06_merge_intervals",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 450,
+          "cached_input": 896,
+          "output": 245
+        },
+        "cost_usd": 0.000814,
+        "wall_time_ms": 2618.75,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t06_merge_intervals/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t07_rle_encode",
+        "task_id": "t07_rle_encode",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 420,
+          "cached_input": 896,
+          "output": 215
+        },
+        "cost_usd": 0.000736,
+        "wall_time_ms": 3585.59,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t07_rle_encode/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t08_flatten_dict",
+        "task_id": "t08_flatten_dict",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 484,
+          "cached_input": 896,
+          "output": 307
+        },
+        "cost_usd": 0.000958,
+        "wall_time_ms": 3412.56,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t08_flatten_dict/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t09_balanced_brackets",
+        "task_id": "t09_balanced_brackets",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 434,
+          "cached_input": 896,
+          "output": 248
+        },
+        "cost_usd": 0.00081,
+        "wall_time_ms": 2203.09,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t09_balanced_brackets/trajectory.jsonl",
+        "error_summary": null
+      },
+      {
+        "run_id": "inkling-2-small-t10_retry_backoff_cap",
+        "task_id": "t10_retry_backoff_cap",
+        "agent_label": "inkling-2-small",
+        "bundle_version": "v1.1.0-live-tinker",
+        "passed": true,
+        "failure_category": "none",
+        "turns": 2,
+        "sensors": {
+          "compile": true,
+          "behaviour": true,
+          "style": true
+        },
+        "grpo_reward": 1.0,
+        "tokens": {
+          "input": 481,
+          "cached_input": 896,
+          "output": 188
+        },
+        "cost_usd": 0.000718,
+        "wall_time_ms": 2261.81,
+        "trajectory_path": "artifacts/live_tinker/trajectories/inkling-2-small-t10_retry_backoff_cap/trajectory.jsonl",
+        "error_summary": null
+      }
+    ]
+  }
+}
