@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import http.server
+import json
 import os
 import shutil
+import socketserver
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 import urllib.request
@@ -371,6 +375,118 @@ class TestSandboxEscapeAttempts(unittest.TestCase):
             self.assertIn("valid-script-ok:hello-seatbelt", res.stdout)
             self.assertEqual((ws / "output.txt").read_text(encoding="utf-8"), "HELLO-SEATBELT")
             self.assertEqual((scratch / "tmp.txt").read_text(encoding="utf-8"), "scratch-ok")
+
+    @unittest.skipUnless(
+        sys.platform == "darwin" and shutil.which("sandbox-exec") is not None,
+        "Native macOS sandbox-exec required",
+    )
+    def test_macos_seatbelt_keyshield_loopback_secret_injection_and_exfil_denial(self) -> None:
+        received = {}
+
+        class _UpstreamHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                received["authorization"] = self.headers.get("Authorization")
+                received["x_api_key"] = self.headers.get("X-Api-Key")
+                received["model"] = payload.get("model")
+                body = json.dumps({"ok": True, "echo_model": payload.get("model")}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        upstream = socketserver.TCPServer(("127.0.0.1", 0), _UpstreamHandler)
+        up_origin = f"http://127.0.0.1:{upstream.server_address[1]}"
+        up_thread = threading.Thread(target=upstream.serve_forever, daemon=True)
+        up_thread.start()
+
+        vault_secret = "Bearer real-host-keyshield-secret-value"
+        vault = KeyShieldVault()
+        vault.set_origin_secret(up_origin, "Authorization", vault_secret)
+        proxy_events = []
+        proxy = KeyShieldProxy(
+            vault,
+            allowlisted_origins=[up_origin],
+            model_rewrite="inkling-2-small",
+            event_hook=lambda t, p: proxy_events.append((t, p)),
+        )
+        proxy.start()
+        prev_key = os.environ.get("TINKER_API_KEY")
+        os.environ["TINKER_API_KEY"] = vault_secret
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                ws = root / "workspace"
+                scratch = root / "scratch"
+                ws.mkdir(parents=True)
+                scratch.mkdir(parents=True)
+
+                probe = ws / "probe_keyshield.py"
+                probe.write_text(
+                    "import json, os, urllib.error, urllib.request\n"
+                    f"assert {vault_secret!r} not in str(dict(os.environ))\n"
+                    "req = urllib.request.Request(\n"
+                    f"    {f'{proxy.base_url}/v1/messages'!r},\n"
+                    "    data=json.dumps({'model': 'dummy-model', 'prompt': 'ping'}).encode('utf-8'),\n"
+                    "    headers={\n"
+                    "        'Authorization': 'Bearer dummy-sandbox-token',\n"
+                    "        'X-Api-Key': 'dummy-x-api-key',\n"
+                    f"        'X-KeyShield-Origin': {up_origin!r},\n"
+                    "        'Content-Type': 'application/json',\n"
+                    "    },\n"
+                    "    method='POST',\n"
+                    ")\n"
+                    "with urllib.request.urlopen(req, timeout=5) as resp:\n"
+                    "    data = json.loads(resp.read().decode('utf-8'))\n"
+                    "    assert resp.status == 200, resp.status\n"
+                    "    assert data['echo_model'] == 'inkling-2-small', data\n"
+                    f"    assert {vault_secret!r} not in json.dumps(data)\n"
+                    "print('KEYSHIELD_ALLOWLIST_OK')\n"
+                    "req_bad = urllib.request.Request(\n"
+                    f"    {f'{proxy.base_url}/v1/messages'!r},\n"
+                    "    data=b'{}',\n"
+                    "    headers={'X-KeyShield-Origin': 'https://evil.exfil.invalid'},\n"
+                    "    method='POST',\n"
+                    ")\n"
+                    "try:\n"
+                    "    urllib.request.urlopen(req_bad, timeout=5)\n"
+                    "    raise AssertionError('non-allowlisted origin should have failed')\n"
+                    "except urllib.error.HTTPError as exc:\n"
+                    "    assert exc.code == 403, exc.code\n"
+                    "    print('KEYSHIELD_EXFIL_403_OK')\n",
+                    encoding="utf-8",
+                )
+
+                sb = SandboxRunner(
+                    SandboxConfig(
+                        workspace=ws,
+                        scratch_dir=scratch,
+                        proxy_url=proxy.base_url,
+                        use_macos_seatbelt=True,
+                    )
+                )
+                res = sb.run_command(["python3", "probe_keyshield.py"])
+                self.assertFalse(res.denied)
+                self.assertEqual(res.exit_code, 0, msg=res.stderr)
+                self.assertIn("KEYSHIELD_ALLOWLIST_OK", res.stdout)
+                self.assertIn("KEYSHIELD_EXFIL_403_OK", res.stdout)
+                self.assertEqual(received.get("authorization"), vault_secret)
+                self.assertIsNone(received.get("x_api_key"))
+                self.assertEqual(received.get("model"), "inkling-2-small")
+                self.assertTrue(any(t == "proxy_denial" for t, _ in proxy_events))
+        finally:
+            if prev_key is None:
+                os.environ.pop("TINKER_API_KEY", None)
+            else:
+                os.environ["TINKER_API_KEY"] = prev_key
+            proxy.stop()
+            upstream.shutdown()
+            upstream.server_close()
 
 
 if __name__ == "__main__":
