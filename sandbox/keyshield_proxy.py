@@ -137,9 +137,13 @@ class KeyShieldProxy:
                         "x-api-key",
                         "x-keyshield-origin",
                         "connection",
+                        "accept-encoding",
                     ):
                         continue
                     out_headers[k] = v
+
+                # Use a standard User-Agent so upstream CDNs (e.g., Cloudflare/Tinker) do not reject urllib
+                out_headers.setdefault("User-Agent", "curl/8.5.0")
 
                 cred = proxy.vault.get_origin_secret(upstream_origin)
                 if cred is not None:
@@ -154,7 +158,7 @@ class KeyShieldProxy:
                     method=method,
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=15.0) as resp:
+                    with urllib.request.urlopen(req, timeout=120.0) as resp:
                         resp_body = resp.read()
                         self.send_response(resp.status)
                         self.send_header(

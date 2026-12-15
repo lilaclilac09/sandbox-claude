@@ -28,9 +28,9 @@ class TestAcceptanceAndRsiE2E(unittest.TestCase):
                     fail_task_ids={"t04_parse_kv"},
                 ),
             )
-            self.assertEqual(report["baseline"]["tasks_total"], 4)
-            self.assertEqual(report["baseline"]["tasks_passed"], 4)
-            self.assertEqual(report["target"]["tasks_passed"], 3)
+            self.assertEqual(report["baseline"]["tasks_total"], 10)
+            self.assertEqual(report["baseline"]["tasks_passed"], 10)
+            self.assertEqual(report["target"]["tasks_passed"], 9)
             self.assertEqual(report["target"]["tasks_failed"], 1)
             self.assertEqual(report["target"]["failure_counts"], {"behaviour": 1})
             self.assertLess(report["target"]["cost_usd"], report["baseline"]["cost_usd"])
