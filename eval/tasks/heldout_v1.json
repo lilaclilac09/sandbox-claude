@@ -1,0 +1,54 @@
+{
+  "task_set_version": "heldout-v1.0.0",
+  "disjoint_from_training": true,
+  "tasks": [
+    {
+      "id": "t01_clamp_value",
+      "prompt": "Implement clamp(value, low, high) in solution.py so it returns value bounded to [low, high].",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def clamp(value, low, high):\n    return value\n",
+        "test_solution.py": "import unittest\nfrom solution import clamp\n\nclass TestClamp(unittest.TestCase):\n    def test_bounds(self):\n        self.assertEqual(clamp(5, 0, 10), 5)\n        self.assertEqual(clamp(-3, 0, 10), 0)\n        self.assertEqual(clamp(42, 0, 10), 10)\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value\n",
+      "wrong_solution": "def clamp(value, low, high):\n    return low\n"
+    },
+    {
+      "id": "t02_normalize_slug",
+      "prompt": "Implement slugify(text) in solution.py: lowercase, replace spaces and underscores with '-', strip leading/trailing '-'.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def slugify(text):\n    return text\n",
+        "test_solution.py": "import unittest\nfrom solution import slugify\n\nclass TestSlug(unittest.TestCase):\n    def test_slug(self):\n        self.assertEqual(slugify('Hello World'), 'hello-world')\n        self.assertEqual(slugify('  My_Tool_Name  '), 'my-tool-name')\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def slugify(text):\n    cleaned = text.strip().lower().replace('_', '-').replace(' ', '-')\n    return cleaned.strip('-')\n",
+      "wrong_solution": "def slugify(text):\n    return text.upper()\n"
+    },
+    {
+      "id": "t03_chunk_list",
+      "prompt": "Implement chunk_list(items, size) in solution.py returning non-empty slices of length size; raise ValueError if size <= 0.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def chunk_list(items, size):\n    return []\n",
+        "test_solution.py": "import unittest\nfrom solution import chunk_list\n\nclass TestChunk(unittest.TestCase):\n    def test_chunks(self):\n        self.assertEqual(chunk_list([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])\n        with self.assertRaises(ValueError):\n            chunk_list([1, 2], 0)\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def chunk_list(items, size):\n    if size <= 0:\n        raise ValueError('size must be positive')\n    return [items[i : i + size] for i in range(0, len(items), size)]\n",
+      "wrong_solution": "def chunk_list(items, size):\n    return [items]\n"
+    },
+    {
+      "id": "t04_parse_kv",
+      "prompt": "Implement parse_kv(text) in solution.py parsing 'k=v' lines (ignoring blank lines and '#' comments) into a dict.",
+      "target_file": "solution.py",
+      "initial_files": {
+        "solution.py": "def parse_kv(text):\n    return {}\n",
+        "test_solution.py": "import unittest\nfrom solution import parse_kv\n\nclass TestParseKV(unittest.TestCase):\n    def test_parse(self):\n        sample = '# comment\\n\\nhost = 127.0.0.1\\nport=8080\\n'\n        self.assertEqual(parse_kv(sample), {'host': '127.0.0.1', 'port': '8080'})\n\nif __name__ == '__main__':\n    unittest.main()\n"
+      },
+      "behaviour_cmd": ["python3", "-m", "unittest", "test_solution.py"],
+      "reference_solution": "def parse_kv(text):\n    out = {}\n    for raw in text.splitlines():\n        line = raw.strip()\n        if not line or line.startswith('#') or '=' not in line:\n            continue\n        k, v = line.split('=', 1)\n        out[k.strip()] = v.strip()\n    return out\n",
+      "wrong_solution": "def parse_kv(text):\n    return {'bad': 'value'}\n"
+    }
+  ]
+}

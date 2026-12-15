@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LianYaoHu — Sandboxed Inkling Agent Control</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #16181d;
+      --muted: #5a606d;
+      --accent: #0f6e5c;
+      --danger: #b42318;
+      --line: #d6d0c4;
+      --surface: #fbf9f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+      color: var(--ink);
+      background: linear-gradient(160deg, #f4f1ea 0%, #eae4d7 100%);
+      min-height: 100vh;
+    }
+    header {
+      padding: 2rem 2.5rem 1.25rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    main { padding: 1.75rem 2.5rem 3rem; max-width: 1180px; }
+    section { margin-bottom: 2.25rem; }
+    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 0.75rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    input, button {
+      font: inherit;
+      padding: 0.5rem 0.85rem;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      font-size: 0.85rem;
+    }
+    th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #ebe6da; }
+    pre {
+      background: #16181d;
+      color: #e9edf5;
+      padding: 1rem;
+      overflow-x: auto;
+      max-height: 320px;
+      font-size: 0.8rem;
+    }
+    .pass { color: var(--accent); font-weight: 700; }
+    .fail { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LianYaoHu / Inkling Harness</h1>
+      <div class="sub">Loopback-only operator surface — talks exclusively to the harness API</div>
+    </div>
+    <div id="bundle-status" class="sub">Loading bundle…</div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Run &amp; Rollback</h2>
+      <div class="row">
+        <input id="task-id" placeholder="task_id (e.g. t01_add_numbers)" value="t01_add_numbers">
+        <button class="primary" onclick="startRun()">Start Sandboxed Run</button>
+        <button class="danger" onclick="rollbackBundle()">Rollback Active Bundle</button>
+        <button onclick="refreshAll()">Refresh</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Runs — Score, Cost, Latency &amp; Failures</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Task</th>
+            <th>Agent</th>
+            <th>Result</th>
+            <th>Sensors (C/B/S)</th>
+            <th>GRPO</th>
+            <th>Cost (USD)</th>
+            <th>Wall (ms)</th>
+            <th>Failure</th>
+            <th>Trajectory</th>
+          </tr>
+        </thead>
+        <tbody id="runs-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Trajectory Viewer (Redacted JSONL)</h2>
+      <pre id="trajectory-view">Select a run above to inspect its redacted JSONL events.</pre>
+    </section>
+
+    <section>
+      <h2>Offline RSI Approval Queue</h2>
+      <pre id="rsi-view">No RSI records yet.</pre>
+    </section>
+  </main>
+
+  <script>
+    async function refreshAll() {
+      const status = await (await fetch("/api/status")).json();
+      const b = status.active_bundle;
+      document.getElementById("bundle-status").textContent = b
+        ? `Bundle v${b.version} | Model: ${b.model_id} | Adapter: ${b.adapter_id}`
+        : "No active bundle";
+
+      const runsData = await (await fetch("/api/runs")).json();
+      const tbody = document.getElementById("runs-body");
+      tbody.innerHTML = "";
+      for (const r of runsData.runs || []) {
+        const tr = document.createElement("tr");
+        const s = r.sensors || {};
+        tr.innerHTML = `
+          <td>${r.run_id}</td>
+          <td>${r.task_id}</td>
+          <td>${r.agent_label}</td>
+          <td class="${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</td>
+          <td>${s.compile ? "Y" : "N"}/${s.behaviour ? "Y" : "N"}/${s.style ? "Y" : "N"}</td>
+          <td>${r.grpo_reward}</td>
+          <td>$${Number(r.cost_usd).toFixed(6)}</td>
+          <td>${r.wall_time_ms}</td>
+          <td>${r.failure_category}</td>
+          <td><button onclick="loadTrajectory('${r.run_id}')">Inspect</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const rsi = await (await fetch("/api/rsi")).json();
+      document.getElementById("rsi-view").textContent =
+        (rsi.records && rsi.records.length) ? JSON.stringify(rsi.records, null, 2) : "No RSI records yet.";
+    }
+
+    async function loadTrajectory(runId) {
+      const data = await (await fetch(`/api/trajectories/${runId}`)).json();
+      document.getElementById("trajectory-view").textContent = JSON.stringify(data.events, null, 2);
+    }
+
+    async function startRun() {
+      const taskId = document.getElementById("task-id").value.trim();
+      await fetch("/api/runs/start", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({task_id: taskId}),
+      });
+      await refreshAll();
+    }
+
+    async function rollbackBundle() {
+      const res = await fetch("/api/bundle/rollback", {method: "POST"});
+      const data = await res.json();
+      if (!res.ok) alert(data.error || "Rollback failed");
+      await refreshAll();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
